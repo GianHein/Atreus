@@ -10,6 +10,6 @@ target_link_libraries(
   Atreus.Core.Headers
   Atreus.Graphics.Headers
 )
-# add_library(Atreus.Runtime.Objects OBJECT ${RUNTIME_SOURCES})
-# target_link_libraries(Atreus.Runtime.Objects PUBLIC Atreus.Runtime.Headers PRIVATE Tracy::TracyClient)
-# target_compile_definitions(Atreus.Runtime.Objects PRIVATE ATREUS_BUILDING ATREUS_PROFILING)
+add_library(Atreus.Runtime.Objects OBJECT ${RUNTIME_SOURCES})
+target_link_libraries(Atreus.Runtime.Objects PUBLIC Atreus.Runtime.Headers PRIVATE Tracy::TracyClient)
+target_compile_definitions(Atreus.Runtime.Objects PRIVATE ATREUS_BUILDING ATREUS_PROFILING)

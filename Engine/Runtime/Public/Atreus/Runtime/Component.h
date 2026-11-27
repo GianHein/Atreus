@@ -1,9 +1,10 @@
 #pragma once
 
-#include <Atreus/Graphics/Renderer2D.h>
-#include <Atreus/Memory.h>
-#include <Atreus/Runtime/Application.h>
-#include <Atreus/Types.h>
+#include "Atreus/Graphics/Renderer2D.h"
+#include "Atreus/Memory.h"
+#include "Atreus/Runtime/Application.h"
+#include "Atreus/Types.h"
+
 #include <new>
 
 class GameObject;

@@ -1,4 +1,4 @@
-#include "GameObject.h"
+#include "Atreus/Runtime/GameObject.h"
 
 void GameObject::start()
 {

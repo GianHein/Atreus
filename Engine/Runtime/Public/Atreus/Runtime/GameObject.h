@@ -1,9 +1,8 @@
 #pragma once
 
-#include "Component.h"
-
-#include <Atreus/Array.h>
-#include <Atreus/Types.h>
+#include "Atreus/Array.h"
+#include "Atreus/Runtime/Component.h"
+#include "Atreus/Types.h"
 
 class GameObject
 {
@@ -28,12 +27,12 @@ public:
     array_free(&components);
   }
 
-  void start();
-  void update(const ApplicationContext &context);
-  void render(Renderer2D &renderer, f32 alpha);
+  ATR_API void start();
+  ATR_API void update(const ApplicationContext &context);
+  ATR_API void render(Renderer2D &renderer, f32 alpha);
 
-  u32                       get_id() const;
-  Array<Component *> const &get_all_components() const;
+  ATR_API u32 get_id() const;
+  ATR_API Array<Component *> const &get_all_components() const;
 
   template <typename T> void add_component(T value = {})
   {

@@ -21,4 +21,5 @@ target_link_libraries(
     Atreus.Platform.Objects
     Atreus.Core.Objects
     Atreus.Graphics.Objects
+    Atreus.Runtime.Objects
 )

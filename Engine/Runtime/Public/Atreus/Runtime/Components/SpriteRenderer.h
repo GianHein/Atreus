@@ -1,0 +1,31 @@
+#pragma once
+
+#include "Atreus/Graphics/Renderer2D.h"
+#include "Atreus/Log.h"
+#include "Atreus/Math.h"
+#include "Atreus/Runtime/Component.h"
+#include "Atreus/Runtime/Components/Transform.h"
+#include "Atreus/Runtime/GameObject.h"
+#include "Atreus/Types.h"
+
+class SpriteRenderer : public Component
+{
+public:
+  SpriteRenderer(Color color) : color(color)
+  {
+  }
+
+  void start() override
+  {
+    transform = owner->get_component<Transform>();
+    ATR_ASSERT(transform != nullptr, "QuadRenderer requires a Transform");
+  }
+
+  void render(Renderer2D &renderer, f32 alpha) override
+  {
+    draw_quad(&renderer, transform->interpolate(alpha).position, transform->size, color);
+  }
+
+  Color      color;
+  Transform *transform = nullptr;
+};
