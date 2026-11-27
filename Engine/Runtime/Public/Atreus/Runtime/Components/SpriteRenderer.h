@@ -23,7 +23,12 @@ public:
 
   void render(Renderer2D &renderer, f32 alpha) override
   {
-    draw_quad(&renderer, transform->interpolate(alpha).position, transform->size, color);
+    draw_quad(
+        &renderer,
+        transform->interpolate(alpha).position,
+        transform->interpolate(alpha).size * transform->interpolate(alpha).scale,
+        color
+    );
   }
 
   Color      color;
