@@ -209,9 +209,9 @@ static void launcher_run(Launcher *launcher)
 
     begin_frame2d(launcher->renderer);
 
-    launcher->app_api->render(&launcher->app_context);
+    RenderView2D render_view = launcher->app_api->render(&launcher->app_context);
 
-    end_frame2d(launcher->renderer);
+    end_frame2d(launcher->renderer, render_view);
   }
 }
 

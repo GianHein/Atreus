@@ -33,7 +33,7 @@ struct ApplicationAPI
   void (*init)(ApplicationContext *context);
   void (*shutdown)(ApplicationContext *context);
   void (*update)(ApplicationContext *context);
-  void (*render)(ApplicationContext *context);
+  RenderView2D (*render)(ApplicationContext *context);
 };
 
 using GetApplicationApiFn = const ApplicationAPI *(*)();
