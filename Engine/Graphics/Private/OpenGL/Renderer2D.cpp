@@ -148,7 +148,6 @@ struct Renderer2D
 {
   Window     *window;
   GLContext  *context;
-  uVec2       resolution;
   DrawCommand command_buffer[MAX_COMMANDS];
   u32         command_buffer_size;
 
@@ -157,7 +156,6 @@ struct Renderer2D
   u32 vbo;
   u32 vao;
   u32 ebo;
-  i32 u_resolution_loc;
 
   QuadVertex *vertices;
   u32         quad_count;
@@ -207,10 +205,6 @@ Renderer2D *create_renderer2d(Window *window)
     destroy_renderer2d(renderer);
     return nullptr;
   }
-
-  renderer->u_resolution_loc = glGetUniformLocation(renderer->quad_program, "u_resolution");
-  if (renderer->u_resolution_loc == -1)
-    ATR_LOG_ERROR("u_resolution does not exist in quad program");
 
   renderer->vertices =
       (QuadVertex *)mem_alloc(default_allocator(), MAX_VERTICES * sizeof(QuadVertex));
@@ -277,16 +271,12 @@ void destroy_renderer2d(Renderer2D *renderer)
   ATR_LOG_INFO("Renderer2D destroyed");
 }
 
-void begin_frame2d(Renderer2D *renderer)
+void begin_frame2d(Renderer2D *renderer, Viewport viewport)
 {
   ATR_PROFILE_SCOPE();
   gl_context_make_current(renderer->context);
 
-  u32 width, height;
-  window_get_client_size(renderer->window, &width, &height);
-
-  renderer->resolution = {.x = width, .y = height};
-  glViewport(0, 0, width, height);
+  glViewport(viewport.position.x, viewport.position.y, viewport.size.x, viewport.size.y);
 }
 
 static void flush_quads(Renderer2D *renderer)
@@ -323,7 +313,7 @@ static void push_quad(Renderer2D *renderer, Vec2 bottom_left, Vec2 size, Color c
   renderer->quad_count++;
 }
 
-void end_frame2d(Renderer2D *renderer)
+void end_frame2d(Renderer2D *renderer, Camera2D camera)
 {
   ATR_PROFILE_SCOPE();
 
@@ -336,7 +326,13 @@ void end_frame2d(Renderer2D *renderer)
   }
 
   glUseProgram(renderer->quad_program);
-  glUniform2f(renderer->u_resolution_loc, (f32)renderer->resolution.x, (f32)renderer->resolution.y);
+
+  glUniformMatrix3fv(
+      glGetUniformLocation(renderer->quad_program, "u_view_projection"),
+      1,
+      GL_FALSE,
+      &camera.view_projection.m[0].x
+  );
 
   for (u32 i = 0; i < renderer->command_buffer_size; ++i)
   {

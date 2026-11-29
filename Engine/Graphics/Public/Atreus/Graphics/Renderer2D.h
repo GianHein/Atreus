@@ -6,12 +6,15 @@
 struct Window;
 struct Renderer2D;
 
-struct Color
+struct Camera2D
 {
-  f32 r = 1.0f;
-  f32 g = 1.0f;
-  f32 b = 1.0f;
-  f32 a = 1.0f;
+  Mat3 view_projection = {};
+};
+
+struct Viewport
+{
+  Vec2 position = {0, 0};
+  Vec2 size     = {800, 600};
 };
 
 // Initializes the Renderer2D, creates a context and compiles shaders
@@ -19,10 +22,10 @@ ATR_API Renderer2D *create_renderer2d(Window *window);
 ATR_API void        destroy_renderer2d(Renderer2D *renderer);
 
 // Must call at the start of each frame; clears command buffers
-ATR_API void begin_frame2d(Renderer2D *renderer);
+ATR_API void begin_frame2d(Renderer2D *renderer, Viewport viewport = {{0, 0}, {0, 0}});
 
 // Must call at the end of each frame; flushes command buffers
-ATR_API void end_frame2d(Renderer2D *renderer);
+ATR_API void end_frame2d(Renderer2D *renderer, Camera2D camera = {});
 
 // Records clear command into deferred command buffer, not drawn until end_frame2d is called
 ATR_API void clear(Renderer2D *renderer, Color color);
