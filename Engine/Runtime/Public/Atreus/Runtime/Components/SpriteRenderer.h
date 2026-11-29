@@ -23,10 +23,12 @@ public:
 
   void render(Renderer2D &renderer, f32 alpha) override
   {
+    Transform interpolated_transform = transform->interpolate(alpha);
+
     draw_quad(
         &renderer,
-        transform->interpolate(alpha).position - size * transform->interpolate(alpha).scale / 2,
-        size * transform->interpolate(alpha).scale,
+        interpolated_transform.position - size * interpolated_transform.scale / 2,
+        size * interpolated_transform.scale,
         color
     );
   }
