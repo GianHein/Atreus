@@ -92,7 +92,8 @@ static RenderView2D render(ApplicationContext *context)
   return {
       state->camera.get_component<Camera>()->interpolate(context->alpha),
       {.position =
-           {.x = (frame_width - viewport_width) / 2, .y = (frame_height - viewport_height) / 2},
+           {.x = ((f32)frame_width - viewport_width) / 2,
+            .y = ((f32)frame_height - viewport_height) / 2},
        .size = {.x = viewport_width, .y = viewport_height}}
   };
 }
