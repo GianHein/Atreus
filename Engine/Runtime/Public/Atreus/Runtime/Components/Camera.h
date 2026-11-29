@@ -42,7 +42,7 @@ public:
 
     Mat3 view_projection =
         mat3_scale({2.0f / view_size.x, 2.0f / view_size.y}) *
-        mat3_rotation(interpolated_transform.rotation) *
+        mat3_rotation(-interpolated_transform.rotation) *
         mat3_translation({-interpolated_transform.position.x, -interpolated_transform.position.y});
 
     return Camera2D{view_projection};
@@ -53,10 +53,6 @@ public:
   f32        zoom;
 
 private:
-  const f32 SPEED    = 10.f;
-  const f32 MIN_ZOOM = 0.1f;
-  const f32 MAX_ZOOM = 20.0f;
-
   Vec2 previous_dimensions = {16, 9};
   f32  previous_zoom       = 1.0f;
 };
