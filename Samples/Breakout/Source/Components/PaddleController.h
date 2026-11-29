@@ -8,7 +8,8 @@
 class PaddleController : public Component
 {
 public:
-  PaddleController()
+  PaddleController(u32 aspect_ratio_width, u32 aspect_ratio_height)
+      : aspect_ratio_width(aspect_ratio_width), aspect_ratio_height(aspect_ratio_height)
   {
   }
 
@@ -27,13 +28,24 @@ public:
 
     transform->position.x += direction * SPEED * context.delta_time;
 
-    f32 max_x = 16 - sprite_renderer->size.x / 2;
-    if (transform->position.x < 0.0f + sprite_renderer->size.x / 2)
-      transform->position.x = 0.0f + sprite_renderer->size.x / 2;
-    if (transform->position.x > max_x) transform->position.x = max_x;
+    transform->position.x = clamp(
+        transform->position.x,
+        sprite_renderer->size.x / 2.0f,
+        aspect_ratio_width - sprite_renderer->size.x / 2.0f
+    );
+
+    transform->position.y = clamp(
+        transform->position.y,
+        sprite_renderer->size.y / 2.0f,
+        aspect_ratio_height - sprite_renderer->size.y / 2.0f
+    );
   }
 
   const f32       SPEED           = 5;
   Transform      *transform       = nullptr;
   SpriteRenderer *sprite_renderer = nullptr;
+
+private:
+  u32 aspect_ratio_width;
+  u32 aspect_ratio_height;
 };
