@@ -149,12 +149,7 @@ Library *library_open(const char *path)
 
   if (!handle)
   {
-    ATR_LOG_ERROR(
-        "Platform::System",
-        "Failed to load library '%s' using LoadLibraryA: %lu",
-        path,
-        GetLastError()
-    );
+    ATR_LOG_ERROR("Failed to load library '%s' using LoadLibraryA: %lu", path, GetLastError());
     return nullptr;
   }
 
@@ -167,12 +162,7 @@ void *library_symbol(Library *library, const char *name)
 
   if (symbol == nullptr)
   {
-    ATR_LOG_ERROR(
-        "Platform::System",
-        "Failed to load symbol '%s' using GetProcAddress: %lu",
-        name,
-        GetLastError()
-    );
+    ATR_LOG_ERROR("Failed to load symbol '%s' using GetProcAddress: %lu", name, GetLastError());
     return nullptr;
   }
 
