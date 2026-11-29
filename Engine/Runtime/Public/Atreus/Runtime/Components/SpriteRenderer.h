@@ -11,7 +11,7 @@
 class SpriteRenderer : public Component
 {
 public:
-  SpriteRenderer(Color color) : color(color)
+  SpriteRenderer(Vec2 size, Color color) : size(size), color(color)
   {
   }
 
@@ -25,12 +25,13 @@ public:
   {
     draw_quad(
         &renderer,
-        transform->interpolate(alpha).position,
-        transform->interpolate(alpha).size * transform->interpolate(alpha).scale,
+        transform->interpolate(alpha).position - size * transform->interpolate(alpha).scale / 2,
+        size * transform->interpolate(alpha).scale,
         color
     );
   }
 
+  Vec2       size;
   Color      color;
   Transform *transform = nullptr;
 };
