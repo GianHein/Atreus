@@ -1,35 +1,51 @@
-#include "World/Components.h"
-#include "World/GameObject.h"
+#include "Components/PaddleController.h"
 
 #include <Atreus/Log.h>
 #include <Atreus/Math.h>
 #include <Atreus/Platform/File.h>
 #include <Atreus/Platform/System.h>
 #include <Atreus/Runtime/Application.h>
+#include <Atreus/Runtime/Components/Camera.h>
+#include <Atreus/Runtime/Components/SpriteRenderer.h>
+#include <Atreus/Runtime/Components/Transform.h>
+#include <Atreus/Runtime/GameObject.h>
 
-constexpr u32 ROWS         = 2;
-constexpr u32 COLS         = 8;
-constexpr f32 PADDLE_SPEED = 900.0f;
+constexpr u32 ASPECT_RATIO_WIDTH  = 16;
+constexpr u32 ASPECT_RATIO_HEIGHT = 12;
+constexpr u32 ROWS                = 2;
+constexpr u32 COLS                = 8;
 
 struct BreakoutState
 {
+  GameObject camera;
   GameObject paddle;
-  Vec2       ball;
-  Vec2       ball_velocity;
-  bool       bricks[ROWS][COLS];
+  GameObject ball;
+  bool       bricks[ROWS * COLS];
 };
 
 static void init(ApplicationContext *context)
 {
   BreakoutState *state = (BreakoutState *)context->state;
 
+  // Camera
+  state->camera.init();
+  state->camera.add_component<Transform>({Vec2{8, 6}, 0.0f, 1.0f});
+  state->camera.add_component<Camera>({Vec2{ASPECT_RATIO_WIDTH, ASPECT_RATIO_HEIGHT}, 1.0});
+  state->camera.start();
+
+  // Paddle
   state->paddle.init();
-  state->paddle.add_component<Transform>({Vec2{590, 40}, Vec2{150, 25}});
-  state->paddle.add_component<QuadRenderer>({Color{1, 1, 1, 1}});
-  state->paddle.add_component<PaddleController>({PADDLE_SPEED});
+  state->paddle.add_component<Transform>({Vec2{8, 1}, 0.0f, 1.0f});
+  state->paddle.add_component<SpriteRenderer>({Vec2{2, 0.25f}, Color{1, 1, 1, 1}});
+  state->paddle.add_component<PaddleController>({ASPECT_RATIO_WIDTH, ASPECT_RATIO_HEIGHT});
   state->paddle.start();
 
-  state->ball = {100, 200};
+  // Ball
+  state->ball.init();
+  state->ball.add_component<Transform>({Vec2{8, 3}, 0.0f, 1.0f});
+  state->ball.add_component<SpriteRenderer>({Vec2{0.25f, 0.25f}, Color{1, 0, 0, 1}});
+  // state->paddle.add_component<BallController>();
+  state->ball.start();
 
   ATR_LOG_INFO("Successfully initialized Breakout");
 }
@@ -39,6 +55,8 @@ static void shutdown(ApplicationContext *context)
   BreakoutState *state = (BreakoutState *)context->state;
 
   state->paddle.shutdown();
+  state->ball.shutdown();
+  state->camera.shutdown();
 
   ATR_LOG_INFO("Successfully shut down Breakout");
 }
@@ -48,18 +66,35 @@ static void update(ApplicationContext *context)
   BreakoutState *state = (BreakoutState *)context->state;
 
   state->paddle.update(*context);
+  state->ball.update(*context);
+  state->camera.update(*context);
 
   if (input_key_pressed(context->input, KeyCode::Escape)) context->quit_requested = true;
 }
 
-static void render(ApplicationContext *context)
+static RenderView2D render(ApplicationContext *context)
 {
   BreakoutState *state    = (BreakoutState *)context->state;
   Renderer2D    *renderer = context->renderer;
 
   clear(renderer, {0, 0, 0, 1});
 
+  state->camera.render(*renderer, context->alpha);
   state->paddle.render(*renderer, context->alpha);
+  state->ball.render(*renderer, context->alpha);
+
+  u32 frame_width, frame_height;
+  window_get_client_size(context->window, &frame_width, &frame_height);
+
+  f32 viewport_width  = min(frame_width, frame_height * ASPECT_RATIO_WIDTH / ASPECT_RATIO_HEIGHT);
+  f32 viewport_height = viewport_width / ASPECT_RATIO_WIDTH * ASPECT_RATIO_HEIGHT;
+
+  return {
+      state->camera.get_component<Camera>()->interpolate(context->alpha),
+      {.position =
+           {.x = (frame_width - viewport_width) / 2, .y = (frame_height - viewport_height) / 2},
+       .size = {.x = viewport_width, .y = viewport_height}}
+  };
 }
 
 ATR_MODULE_EXPORT const ApplicationAPI *atreus_get_application_api()
