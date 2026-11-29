@@ -8,7 +8,8 @@ class Transform : public Component
 {
 public:
   Transform(Vec2 position, f32 rotation, f32 scale)
-      : position(position), rotation(rotation), scale(scale)
+      : position(position), rotation(rotation), scale(scale), previous_position(position),
+        previous_rotation(rotation), previous_scale(scale)
   {
   }
 
