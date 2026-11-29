@@ -271,12 +271,10 @@ void destroy_renderer2d(Renderer2D *renderer)
   ATR_LOG_INFO("Renderer2D destroyed");
 }
 
-void begin_frame2d(Renderer2D *renderer, Viewport viewport)
+void begin_frame2d(Renderer2D *renderer)
 {
   ATR_PROFILE_SCOPE();
   gl_context_make_current(renderer->context);
-
-  glViewport(viewport.position.x, viewport.position.y, viewport.size.x, viewport.size.y);
 }
 
 static void flush_quads(Renderer2D *renderer)
@@ -313,7 +311,7 @@ static void push_quad(Renderer2D *renderer, Vec2 bottom_left, Vec2 size, Color c
   renderer->quad_count++;
 }
 
-void end_frame2d(Renderer2D *renderer, Camera2D camera)
+void end_frame2d(Renderer2D *renderer, RenderView2D view)
 {
   ATR_PROFILE_SCOPE();
 
@@ -331,7 +329,11 @@ void end_frame2d(Renderer2D *renderer, Camera2D camera)
       glGetUniformLocation(renderer->quad_program, "u_view_projection"),
       1,
       GL_FALSE,
-      &camera.view_projection.m[0].x
+      &view.camera.view_projection.m[0].x
+  );
+
+  glViewport(
+      view.viewport.position.x, view.viewport.position.y, view.viewport.size.x, view.viewport.size.y
   );
 
   for (u32 i = 0; i < renderer->command_buffer_size; ++i)
