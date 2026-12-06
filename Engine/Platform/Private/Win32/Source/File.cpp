@@ -40,6 +40,52 @@ bool file_get_size(FileHandle handle, u64 *out_size)
   return true;
 }
 
+bool file_modified_time(const char *path, i64 *out_time)
+{
+  WIN32_FILE_ATTRIBUTE_DATA file_info;
+  if (!GetFileAttributesExA(path, GetFileExInfoStandard, &file_info))
+  {
+    ATR_LOG_ERROR(
+        "Failed to get file attributes using GetFileAttributesExA for '%s': %lu",
+        path,
+        GetLastError()
+    );
+    return false;
+  }
+
+  *out_time = (i64)file_info.ftLastWriteTime.dwLowDateTime |
+              ((i64)file_info.ftLastWriteTime.dwHighDateTime << 32);
+
+  return true;
+}
+
+bool file_copy(const char *source, const char *destination)
+{
+  if (!CopyFileA(source, destination, FALSE))
+  {
+    ATR_LOG_ERROR(
+        "Failed to copy file from '%s' to '%s' using CopyFileA: %lu",
+        source,
+        destination,
+        GetLastError()
+    );
+    return false;
+  }
+
+  return true;
+}
+
+bool file_delete(const char *path)
+{
+  if (!DeleteFileA(path))
+  {
+    ATR_LOG_ERROR("Failed to delete file '%s' using DeleteFileA: %lu", path, GetLastError());
+    return false;
+  }
+
+  return true;
+}
+
 static DWORD to_win32_desired_access(FileAccessMode access)
 {
   switch (access)

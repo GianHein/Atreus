@@ -38,9 +38,15 @@ enum class FileSeekOrigin : u8
 
 ATR_API bool file_exists(const char *path);
 
-ATR_API bool directory_create(const char *path);
-
 ATR_API bool file_get_size(FileHandle handle, u64 *out_size);
+
+ATR_API bool file_modified_time(const char *path, i64 *out_time);
+
+ATR_API bool file_copy(const char *source, const char *destination);
+
+ATR_API bool file_delete(const char *path);
+
+ATR_API bool directory_create(const char *path);
 
 ATR_API bool
 file_open(const char *path, FileAccessMode access, FileOpenMode mode, FileHandle *out_handle);
