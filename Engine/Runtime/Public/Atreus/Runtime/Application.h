@@ -30,6 +30,9 @@ struct ApplicationAPI
   u32   api_version;
   usize state_size;
 
+  void (*unload)(ApplicationContext *context);
+  void (*reload)(ApplicationContext *context);
+
   void (*init)(ApplicationContext *context);
   void (*shutdown)(ApplicationContext *context);
   void (*update)(ApplicationContext *context);
@@ -37,4 +40,4 @@ struct ApplicationAPI
 };
 
 using GetApplicationApiFn = const ApplicationAPI *(*)();
-#define ATR_APPLICATION_ENTRY_NAME "atreus_get_application_api"
+#define ATR_APPLICATION_ENTRY_NAME "atreus_application_api"

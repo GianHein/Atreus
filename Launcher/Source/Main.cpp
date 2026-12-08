@@ -1,179 +1,106 @@
-#include <Atreus/Core/Input.h>
-#include <Atreus/Graphics/Renderer2D.h>
-#include <Atreus/Log.h>
-#include <Atreus/Platform/File.h>
-#include <Atreus/Platform/System.h>
-#include <Atreus/Platform/Window.h>
-#include <Atreus/Profiling.h>
-#include <Atreus/Runtime/Application.h>
+#include "Launcher.h"
+
 #include <cstdio>
-#include <cstring>
 
-void file_log_sink(void *user, LogLevel level, const char *message)
+bool launcher_init(Launcher *launcher)
 {
-  FileHandle *log_file = static_cast<FileHandle *>(user);
-
-  if (log_file->handle != nullptr)
+  if (!file_log_sink_init(&launcher->log_file))
   {
-    char     buffer[2048];
-    DateTime date_time = time_get_local_date();
-
-    sprintf(
-        buffer,
-        "[%04u-%02u-%02u %02u:%02u:%02u.%03u][%s]%s\n",
-        date_time.year,
-        date_time.month,
-        date_time.day,
-        date_time.hour,
-        date_time.minute,
-        date_time.second,
-        date_time.millisecond,
-        log_level_name(level),
-        message
-    );
-
-    file_write(*log_file, FileSeekOrigin::End, 0, buffer, strlen(buffer), nullptr);
+    ATR_LOG_FATAL("Failed to initialize file log sink");
+    return false;
   }
-}
 
-constexpr f64 DELTA_TIME = 0.01;
+  if (!app_library_create_copy(launcher, &launcher->app_library.last_modified_time))
+  {
+    ATR_LOG_FATAL("Failed to create copy of application library");
+    return false;
+  }
 
-struct Launcher
-{
-  FileHandle            log_file = INVALID_FILE_HANDLE;
-  Library              *app_library;
-  const ApplicationAPI *app_api;
-  usize                 app_state_size;
-  bool                  app_initialized;
-  Window               *window;
-  Renderer2D           *renderer;
-  InputState            input;
-  ApplicationContext    app_context;
-};
-
-static bool launcher_init(Launcher *launcher, const char *app_name)
-{
-  // Log file sink
-
-  i64  unix_now = time_unix_milliseconds();
-  char executable_directory[512];
-  char log_directory[576];
-  char log_path[640];
-
+  char executable_directory[1024];
   if (!path_get_executable(executable_directory, sizeof(executable_directory)) ||
       !path_get_directory(executable_directory, executable_directory, sizeof(executable_directory)))
     strcpy(executable_directory, ".");
 
-  snprintf(log_directory, sizeof(log_directory), "%s/Logs", executable_directory);
-  snprintf(log_path, sizeof(log_path), "%s/%lld.log", log_directory, unix_now);
+  char app_library_path[1024];
+  if (!path_format(
+          app_library_path,
+          sizeof(app_library_path),
+          "%s/%s-%lld%s",
+          executable_directory,
+          launcher->app_name,
+          launcher->app_library.last_modified_time,
+          library_extension()
+      ))
+    return false;
 
-  if (directory_create(log_directory) &&
-      file_open(log_path, FileAccessMode::Write, FileOpenMode::OpenAlways, &launcher->log_file))
+  if (!file_exists(app_library_path))
   {
-    log_add_sink(file_log_sink, &launcher->log_file);
-  }
-
-  // Application
-
-  char app_path[640];
-  i32  length = snprintf(
-      app_path, sizeof(app_path), "%s/%s%s", executable_directory, app_name, library_extension()
-  );
-
-  if (length < 0 || (usize)length >= sizeof(app_path))
-  {
-    ATR_LOG_FATAL("Application path too long");
+    ATR_LOG_FATAL("Application library '%s' does not exist", app_library_path);
     return false;
   }
 
-  launcher->app_library = library_open(app_path);
-  if (launcher->app_library == nullptr)
+  launcher->app_library.handle = library_open(app_library_path);
+  if (launcher->app_library.handle == nullptr)
   {
-    ATR_LOG_FATAL("Failed to open specified application");
+    ATR_LOG_FATAL("Failed to load application library '%s'", app_library_path);
     return false;
   }
 
-  GetApplicationApiFn get_app_api =
-      (GetApplicationApiFn)library_symbol(launcher->app_library, ATR_APPLICATION_ENTRY_NAME);
-
-  if (get_app_api == nullptr)
+  launcher->app_library.api = app_library_resolve_api(&launcher->app_library);
+  if (launcher->app_library.api == nullptr)
   {
-    ATR_LOG_FATAL("Failed to load application entry-point");
+    ATR_LOG_FATAL("Failed to resolve application API from library '%s'", app_library_path);
     return false;
   }
 
-  launcher->app_api = get_app_api();
-
-  if (launcher->app_api == nullptr)
-  {
-    ATR_LOG_FATAL("Could not load ApplicationAPI from application");
-    return false;
-  }
-
-  if (launcher->app_api->api_version != ATR_APPLICATION_API_VERSION)
-  {
-    ATR_LOG_FATAL(
-        "Version mismatch, application was built for incompatible ATR_APPLICATION_API_VERSION: %u, launcher expects: %u",
-        launcher->app_api->api_version,
-        ATR_APPLICATION_API_VERSION
-    );
-    return false;
-  }
-
-  if (launcher->app_api->update == nullptr || launcher->app_api->render == nullptr)
-  {
-    ATR_LOG_FATAL(
-        "Application must provide Update and Render (Update: %s, Render: %s)",
-        launcher->app_api->update ? "ok" : "missing",
-        launcher->app_api->render ? "ok" : "missing"
-    );
-    return false;
-  }
-
-  launcher->app_state_size = launcher->app_api->state_size;
-
-  // Window, Renderer, and Input
-
-  WindowDesc window_desc;
-  window_desc.title  = "Atreus";
-  window_desc.width  = 1920;
-  window_desc.height = 1080;
+  WindowDesc window_desc = {};
+  window_desc.title      = "Atreus Launcher";
+  window_desc.width      = 1920;
+  window_desc.height     = 1080;
 
   launcher->window = window_create(window_desc);
-  if (!launcher->window) return false;
+  if (launcher->window == nullptr) return false;
 
   launcher->renderer = create_renderer2d(launcher->window);
-  if (!launcher->renderer) return false;
+  if (launcher->renderer == nullptr) return false;
 
   input_init(&launcher->input);
 
-  // Application context
+  // TODO: pass an application- and frame-arena to the application context instead of the default
+  // allocator
 
-  launcher->app_context.window    = launcher->window;
-  launcher->app_context.renderer  = launcher->renderer;
-  launcher->app_context.allocator = default_allocator();
-  launcher->app_context.input     = &launcher->input;
-  launcher->app_context.state     = mem_alloc_zeroed(default_allocator(), launcher->app_state_size);
-  launcher->app_context.delta_time     = DELTA_TIME;
-  launcher->app_context.alpha          = 0.0f;
+  launcher->app_context.window         = launcher->window;
+  launcher->app_context.renderer       = launcher->renderer;
+  launcher->app_context.allocator      = default_allocator();
+  launcher->app_context.input          = &launcher->input;
+  launcher->app_context.delta_time     = FIXED_DELTA_TIME;
+  launcher->app_context.alpha          = 0.0;
   launcher->app_context.quit_requested = false;
+  launcher->app_context.state =
+      mem_alloc_zeroed(default_allocator(), launcher->app_library.api->state_size);
 
-  if (!launcher->app_context.state) return false;
+  if (launcher->app_context.state == nullptr)
+  {
+    ATR_LOG_FATAL(
+        "Failed to allocate application state of size %zu", launcher->app_library.api->state_size
+    );
+    return false;
+  }
 
+  if (launcher->app_library.api->init) launcher->app_library.api->init(&launcher->app_context);
   launcher->app_initialized = true;
-
-  if (launcher->app_api->init) launcher->app_api->init(&launcher->app_context);
 
   return true;
 }
 
-static void launcher_run(Launcher *launcher)
+void launcher_run(Launcher *launcher)
 {
   bool        quit = false;
-  WindowEvent event;
+  WindowEvent window_event;
 
   f64 current_time = time_now_seconds();
   f64 accumulator  = 0.0;
+  u64 tick_count   = 0;
 
   while (!quit)
   {
@@ -186,46 +113,64 @@ static void launcher_run(Launcher *launcher)
     accumulator += frame_time;
 
     window_pump_messages();
-
-    while (window_poll_event(launcher->window, &event))
+    while (window_poll_event(launcher->window, &window_event))
     {
-      input_handle_event(&launcher->input, event);
-
-      if (event.type == WindowEventType::CloseRequested) quit = true;
+      input_handle_event(&launcher->input, window_event);
+      if (window_event.type == WindowEventType::CloseRequested)
+      {
+        quit                                 = true;
+        launcher->app_context.quit_requested = true;
+      }
     }
 
-    while (accumulator >= DELTA_TIME)
+    while (accumulator >= FIXED_DELTA_TIME)
     {
-      launcher->app_api->update(&launcher->app_context);
+      launcher->app_library.api->update(&launcher->app_context);
       input_clear_transients(&launcher->input);
 
-      accumulator -= DELTA_TIME;
+      if (tick_count % 100 == 0)
+        if (app_library_modified(launcher)) app_library_reload(launcher);
+
+      accumulator -= FIXED_DELTA_TIME;
+      tick_count++;
     }
 
-    if (launcher->app_context.quit_requested) quit = true;
-
-    launcher->app_context.alpha = accumulator / DELTA_TIME;
-    // render_state = current_state * alpha + previous_state * (1.0 - alpha);
+    launcher->app_context.alpha = accumulator / FIXED_DELTA_TIME;
 
     begin_frame2d(launcher->renderer);
 
-    RenderView2D render_view = launcher->app_api->render(&launcher->app_context);
+    RenderView2D render_view = launcher->app_library.api->render(&launcher->app_context);
 
     end_frame2d(launcher->renderer, render_view);
   }
 }
 
-static void launcher_shutdown(Launcher *launcher)
+void launcher_shutdown(Launcher *launcher)
 {
-  if (launcher->app_initialized && launcher->app_api->shutdown)
-    launcher->app_api->shutdown(&launcher->app_context);
+  if (launcher->app_initialized && launcher->app_library.api->shutdown)
+  {
+    launcher->app_library.api->shutdown(&launcher->app_context);
+    launcher->app_initialized = false;
+  }
 
-  if (launcher->app_context.state)
-    mem_free(default_allocator(), launcher->app_context.state, launcher->app_state_size);
+  if (launcher->app_context.state != nullptr)
+  {
+    mem_free(
+        default_allocator(), launcher->app_context.state, launcher->app_library.api->state_size
+    );
+    launcher->app_context.state = nullptr;
+  }
 
-  if (launcher->app_library) library_close(launcher->app_library);
-  if (launcher->renderer) destroy_renderer2d(launcher->renderer);
-  if (launcher->window) window_destroy(launcher->window);
+  if (launcher->app_library.handle != nullptr)
+  {
+    library_close(launcher->app_library.handle);
+    launcher->app_library.handle = nullptr;
+  }
+
+  if (launcher->renderer != nullptr) destroy_renderer2d(launcher->renderer);
+  if (launcher->window != nullptr) window_destroy(launcher->window);
+
+  app_library_delete_copy(launcher, launcher->app_library.last_modified_time);
 
   if (launcher->log_file != INVALID_FILE_HANDLE)
   {
@@ -236,17 +181,16 @@ static void launcher_shutdown(Launcher *launcher)
 
 int main(int argc, char const *argv[])
 {
-  printf("Atreus v0.1.0\n");
-
   if (argc <= 1)
   {
-    printf("Usage: %s <application>\n", argv[0]);
+    printf("Atreus v0.1.0\nUsage: %s <application>\n", argv[0]);
     return 1;
   }
 
   Launcher launcher = {};
+  launcher.app_name = argv[1];
 
-  bool initialized_successfully = launcher_init(&launcher, argv[1]);
+  bool initialized_successfully = launcher_init(&launcher);
   if (initialized_successfully) launcher_run(&launcher);
   launcher_shutdown(&launcher);
 
