@@ -23,10 +23,8 @@ struct BreakoutState
   bool       bricks[ROWS * COLS];
 };
 
-static void init(ApplicationContext *context)
+static void setup_world(BreakoutState *state)
 {
-  BreakoutState *state = (BreakoutState *)context->state;
-
   // Camera
   state->camera.init();
   state->camera.add_component<Transform>({Vec2{8, 6}, 0.0f, 1.0f});
@@ -46,17 +44,46 @@ static void init(ApplicationContext *context)
   state->ball.add_component<SpriteRenderer>({Vec2{0.25f, 0.25f}, Color{1, 0, 0, 1}});
   // state->paddle.add_component<BallController>();
   state->ball.start();
+}
+
+static void destroy_world(BreakoutState *state)
+{
+  state->paddle.shutdown();
+  state->ball.shutdown();
+  state->camera.shutdown();
+}
+
+static void init(ApplicationContext *context)
+{
+  BreakoutState *state = (BreakoutState *)context->state;
+
+  setup_world(state);
 
   ATR_LOG_INFO("Successfully initialized Breakout");
+}
+
+static void reload(ApplicationContext *context)
+{
+  BreakoutState *state = (BreakoutState *)context->state;
+
+  setup_world(state);
+
+  SpriteRenderer *ball_renderer = state->ball.get_component<SpriteRenderer>();
+  ball_renderer->color          = {0, 0, 1, 1};
+}
+
+static void unload(ApplicationContext *context)
+{
+  BreakoutState *state = (BreakoutState *)context->state;
+
+  destroy_world(state);
 }
 
 static void shutdown(ApplicationContext *context)
 {
   BreakoutState *state = (BreakoutState *)context->state;
 
-  state->paddle.shutdown();
-  state->ball.shutdown();
-  state->camera.shutdown();
+  destroy_world(state);
 
   ATR_LOG_INFO("Successfully shut down Breakout");
 }
@@ -98,10 +125,17 @@ static RenderView2D render(ApplicationContext *context)
   };
 }
 
-ATR_MODULE_EXPORT const ApplicationAPI *atreus_get_application_api()
+ATR_MODULE_EXPORT const ApplicationAPI *atreus_application_api()
 {
   static const ApplicationAPI api = {
-      ATR_APPLICATION_API_VERSION, sizeof(BreakoutState), init, shutdown, update, render
+      ATR_APPLICATION_API_VERSION,
+      sizeof(BreakoutState),
+      unload,
+      reload,
+      init,
+      shutdown,
+      update,
+      render
   };
   return &api;
 }
