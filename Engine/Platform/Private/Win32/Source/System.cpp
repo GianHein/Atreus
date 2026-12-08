@@ -153,6 +153,7 @@ Library *library_open(const char *path)
     return nullptr;
   }
 
+  ATR_LOG_INFO("Loaded library '%s'", path);
   return reinterpret_cast<Library *>(handle);
 }
 
