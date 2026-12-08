@@ -41,3 +41,6 @@ struct ApplicationAPI
 
 using GetApplicationApiFn = const ApplicationAPI *(*)();
 #define ATR_APPLICATION_ENTRY_NAME "atreus_application_api"
+
+ATR_API bool application_should_quit();
+ATR_API void application_request_quit();

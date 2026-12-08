@@ -135,6 +135,8 @@ void launcher_run(Launcher *launcher)
       tick_count++;
     }
 
+    if (application_should_quit()) quit = true;
+
     launcher->app_context.alpha = accumulator / FIXED_DELTA_TIME;
 
     begin_frame2d(launcher->renderer);

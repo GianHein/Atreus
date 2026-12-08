@@ -96,7 +96,7 @@ static void update(ApplicationContext *context)
   state->ball.update(*context);
   state->camera.update(*context);
 
-  if (input_key_pressed(context->input, KeyCode::Escape)) context->quit_requested = true;
+  if (input_key_pressed(context->input, KeyCode::Escape)) application_request_quit();
 }
 
 static RenderView2D render(ApplicationContext *context)
