@@ -12,7 +12,7 @@ bool launcher_init(Launcher *launcher)
 
   if (!app_library_create_copy(launcher, &launcher->app_library.last_modified_time))
   {
-    ATR_LOG_FATAL("Failed to create copy of application library");
+    ATR_LOG_FATAL("Failed to create copy of %s%s", launcher->app_name, library_extension());
     return false;
   }
 
