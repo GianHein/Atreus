@@ -14,13 +14,17 @@ constexpr u32 ASPECT_RATIO_WIDTH  = 16;
 constexpr u32 ASPECT_RATIO_HEIGHT = 12;
 constexpr u32 ROWS                = 2;
 constexpr u32 COLS                = 8;
+constexpr f32 PADDLE_PADDING      = 1;
+constexpr f32 PADDLE_GAP          = 0.25;
+constexpr f32 PADDLE_WIDTH        = (ASPECT_RATIO_WIDTH - (2.0f * PADDLE_PADDING)) / 8.0f;
+constexpr f32 PADDLE_HEIGHT       = 0.25;
 
 struct BreakoutState
 {
   GameObject camera;
   GameObject paddle;
   GameObject ball;
-  bool       bricks[ROWS * COLS];
+  GameObject bricks[ROWS * COLS];
 };
 
 static void setup_world(BreakoutState *state)
@@ -44,6 +48,28 @@ static void setup_world(BreakoutState *state)
   state->ball.add_component<SpriteRenderer>({Vec2{0.25f, 0.25f}, Color{1, 0, 0, 1}});
   // state->paddle.add_component<BallController>();
   state->ball.start();
+
+  // Bricks
+  for (u32 i = 0; i < ROWS * COLS; ++i)
+  {
+    u32 row = i / COLS;
+    u32 col = i % COLS;
+
+    state->bricks[i].init();
+    state->bricks[i].add_component<Transform>(
+        {Vec2{
+             PADDLE_PADDING + col * (PADDLE_WIDTH + PADDLE_GAP),
+             ASPECT_RATIO_HEIGHT - PADDLE_PADDING - row * (PADDLE_HEIGHT + PADDLE_GAP)
+         },
+         0.0f,
+         1.0f}
+    );
+    state->bricks[i].add_component<SpriteRenderer>(
+        {Vec2{PADDLE_WIDTH, PADDLE_HEIGHT}, Color{1, 1, 1, 1}}
+    );
+    // state->bricks[i].add_component<Brick>();
+    state->bricks[i].start();
+  }
 }
 
 static void destroy_world(BreakoutState *state)
@@ -51,6 +77,11 @@ static void destroy_world(BreakoutState *state)
   state->paddle.shutdown();
   state->ball.shutdown();
   state->camera.shutdown();
+
+  for (u32 i = 0; i < ROWS * COLS; ++i)
+  {
+    state->bricks[i].shutdown();
+  }
 }
 
 static void init(ApplicationContext *context)
@@ -96,6 +127,11 @@ static void update(ApplicationContext *context)
   state->ball.update(*context);
   state->camera.update(*context);
 
+  for (u32 i = 0; i < ROWS * COLS; ++i)
+  {
+    state->bricks[i].update(*context);
+  }
+
   if (input_key_pressed(context->input, KeyCode::Escape)) application_request_quit();
 }
 
@@ -109,6 +145,11 @@ static RenderView2D render(ApplicationContext *context)
   state->camera.render(*renderer, context->alpha);
   state->paddle.render(*renderer, context->alpha);
   state->ball.render(*renderer, context->alpha);
+
+  for (u32 i = 0; i < ROWS * COLS; ++i)
+  {
+    state->bricks[i].render(*renderer, context->alpha);
+  }
 
   u32 frame_width, frame_height;
   window_get_client_size(context->window, &frame_width, &frame_height);
