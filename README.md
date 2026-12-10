@@ -1,7 +1,7 @@
 <!--Yes, I shamelessly pulled this from floooh/sokol's README.md -->
 
 <p align="center">
-  <img src="Documentation/Assets/logo_full_large.png" style="width: 60%" /><br/><br/>
+  <img src="documentation/assets/logo_full_large.png" style="width: 60%" /><br/><br/>
   Lightweight GPLv3-licensed game making framework/engine written in C++
 </p>
 
@@ -39,7 +39,7 @@ Normally, if everything worked, the executable and libraries should all be place
 To then run an application using Atreus (i.e. the provided Breakout sample):
 
 ```bash
-./Bin/Debug/Launcher.exe Breakout
+./bin/Debug/Launcher.exe Breakout
 ```
 
 Replace `Breakout` with the name of the application library.
@@ -48,20 +48,20 @@ Replace `Breakout` with the name of the application library.
 
 Atreus is organized into the following architectural layers:
 
-| Name                                                | Description                                                                         |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Common](Engine/Common/Public/Atreus/)              | Dependency root; type aliases, global macros, allocators, logging, containers       |
-| [Platform](Engine/Platform/Public/Atreus/Platform/) | Platform abstraction layer and implementations for Win32 and Linux (X11)            |
-| [Core](Engine/Core/Public/Atreus/Core/)             | State-owning subsystems; for now: input; in the future: jobs, registry              |
-| [Runtime](Engine/Runtime/Public/Atreus/Runtime/)    | Application and simulation; for now: application; in the future: ECS, world, assets |
-| [Graphics](Engine/Graphics/Public/Atreus/Graphics/) | Graphics module API and OpenGL implementation                                       |
+| Name                                                 | Description                                                                         |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Common](engine/common/include/atreus/)              | Dependency root; type aliases, global macros, allocators, logging, containers       |
+| [Platform](engine/platform/include/atreus/platform/) | Platform abstraction layer and implementations for Win32 and Linux (X11)            |
+| [Core](engine/core/include/atreus/core/)             | State-owning subsystems; for now: input; in the future: jobs, registry              |
+| [Runtime](engine/runtime/include/atreus/runtime/)    | Application and simulation; for now: application; in the future: ECS, world, assets |
+| [Graphics](engine/graphics/include/atreus/graphics/) | Graphics module API and OpenGL implementation                                       |
 
 The project also includes the following:
 
-| Name                                                | Description                                                                            |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Launcher](Launcher/Source/Main.cpp)                | Executable and thin bootstrapper, initializes and loads the engine and application     |
-| [Application](Samples/Breakout/Source/Breakout.cpp) | Implements the application API defined in Runtime and contains application-level logic |
+| Name                                             | Description                                                                            |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| [Launcher](launcher/src/main.cpp)                | Executable and thin bootstrapper, initializes and loads the engine and application     |
+| [Application](samples/breakout/src/breakout.cpp) | Implements the application API defined in Runtime and contains application-level logic |
 
 ## Project History
 

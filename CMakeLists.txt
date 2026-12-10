@@ -7,10 +7,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/Bin/$<CONFIG>")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/Bin/$<CONFIG>")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/$<CONFIG>")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/bin/$<CONFIG>")
 
-add_subdirectory(Vendor/glad)
+add_subdirectory(vendor/glad)
 
 
 option(TRACY_ENABLE "" ON)
@@ -23,11 +23,11 @@ if (UNIX)
   option(TRACY_DISALLOW_HW_TIMER "" ON)
 endif()
 
-add_subdirectory(Vendor/tracy)
+add_subdirectory(vendor/tracy)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/CMake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake")
 
-add_subdirectory(Engine)
-add_subdirectory(Launcher)
+add_subdirectory(engine)
+add_subdirectory(launcher)
 
-add_subdirectory(Samples/Breakout)
+add_subdirectory(samples/breakout)
