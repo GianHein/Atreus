@@ -8,8 +8,9 @@
 class PaddleController : public Component
 {
 public:
-  PaddleController(u32 aspect_ratio_width, u32 aspect_ratio_height)
-      : aspect_ratio_width(aspect_ratio_width), aspect_ratio_height(aspect_ratio_height)
+  PaddleController(u32 aspect_ratio_width, u32 aspect_ratio_height, f32 speed)
+      : aspect_ratio_width(aspect_ratio_width), aspect_ratio_height(aspect_ratio_height),
+        speed(speed)
   {
   }
 
@@ -26,7 +27,7 @@ public:
     if (input_key_down(context.input, KeyCode::A)) direction -= 1.0;
     if (input_key_down(context.input, KeyCode::D)) direction += 1.0;
 
-    transform->position.x += direction * SPEED * context.delta_time;
+    transform->position.x += direction * speed * context.delta_time;
 
     transform->position.x = clamp(
         transform->position.x,
@@ -41,7 +42,7 @@ public:
     );
   }
 
-  const f32       SPEED           = 5;
+  f32             speed           = 0;
   Transform      *transform       = nullptr;
   SpriteRenderer *sprite_renderer = nullptr;
 
