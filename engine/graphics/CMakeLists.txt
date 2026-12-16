@@ -2,8 +2,6 @@ include(atreus_shaders)
 
 if (WIN32)
   set(platform_dir win32)
-elseif(UNIX)
-  set(platform_dir unix)
 endif()
 
 file(GLOB GRAPHICS_SOURCES CONFIGURE_DEPENDS
@@ -27,8 +25,4 @@ atreus_embed_shaders(Atreus.Graphics.Objects
 
 if (WIN32)
   target_link_libraries(Atreus.Graphics.Objects PRIVATE opengl32 gdi32 $<BUILD_INTERFACE:glad>)
-elseif(UNIX)
-  find_package(X11 REQUIRED)
-  find_package(OpenGL REQUIRED COMPONENTS OpenGL GLX)
-  target_link_libraries(Atreus.Graphics.Objects PRIVATE X11 OpenGL::OpenGL OpenGL::GLX $<BUILD_INTERFACE:glad>)
 endif()

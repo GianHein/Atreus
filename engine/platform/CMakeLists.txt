@@ -1,7 +1,5 @@
 if (WIN32)
   set(platform_dir win32)
-elseif(UNIX)
-  set(platform_dir unix)
 endif()
 
 file(GLOB_RECURSE PLATFORM_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/${platform_dir}/src/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/src/generic/src/*.cpp")
@@ -16,7 +14,4 @@ target_compile_definitions(Atreus.Platform.Objects PRIVATE ATREUS_BUILDING ATREU
 
 if (WIN32)
   target_link_libraries(Atreus.Platform.Objects PRIVATE user32 dbghelp)
-elseif(UNIX)
-  find_package(X11 REQUIRED)
-  target_link_libraries(Atreus.Platform.Objects PRIVATE X11)
 endif()

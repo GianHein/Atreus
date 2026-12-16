@@ -2,7 +2,7 @@
 
 <p align="center">
   <img src="documentation/assets/logo_full_large.png" style="width: 60%" /><br/><br/>
-  Lightweight GPLv3-licensed game making framework/engine written in C++
+  Lightweight GPLv3-licensed game engine written in C++
 </p>
 
 # Atreus
@@ -14,9 +14,6 @@ In many places the architecture and implementation I settled on are over-enginee
 ## Current Status
 
 Atreus is not yet in a state where it can really be used for anything substantial. My first milestone is a simple Breakout clone. Before I finish that though, I'll first revisit some OpenGL and rendering fundamentals and improve my 2D rendering infrastructure.
-
-> [!WARNING]
-> Although Atreus includes a Linux/X11 platform implementation, Windows 11 is currently the only platform I actively develop and test on.
 
 ## Building Atreus
 
