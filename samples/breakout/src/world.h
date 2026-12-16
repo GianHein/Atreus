@@ -1,13 +1,19 @@
 #pragma once
 
+#include "components/ball_controller.h"
 #include "components/paddle_controller.h"
 
-#include <atreus/math.h>
 #include <atreus/runtime/components/camera.h>
-#include <atreus/types.h>
+#include <atreus/runtime/game_object.h>
 
 struct World
 {
-  Camera           *camera;
-  PaddleController *paddle;
+  GameObject *camera;
+  Camera     *camera_component;
+
+  GameObject     *ball;
+  BallController *ball_controller;
+
+  GameObject       *paddle;
+  PaddleController *paddle_controller;
 };
