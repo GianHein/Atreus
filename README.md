@@ -48,7 +48,7 @@ Atreus is organized into the following architectural layers:
 | Name                                                 | Description                                                                         |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [Common](engine/common/include/atreus/)              | Dependency root; type aliases, global macros, allocators, logging, containers       |
-| [Platform](engine/platform/include/atreus/platform/) | Platform abstraction layer and implementations for Win32 and Linux (X11)            |
+| [Platform](engine/platform/include/atreus/platform/) | Platform abstraction layer and implementations for Win32                            |
 | [Core](engine/core/include/atreus/core/)             | State-owning subsystems; for now: input; in the future: jobs, registry              |
 | [Runtime](engine/runtime/include/atreus/runtime/)    | Application and simulation; for now: application; in the future: ECS, world, assets |
 | [Graphics](engine/graphics/include/atreus/graphics/) | Graphics module API and OpenGL implementation                                       |

@@ -9,8 +9,6 @@
 
 #if defined(_WIN32)
 #  define ATR_PLATFORM_WINDOWS 1
-#elif defined(__linux__)
-#  define ATR_PLATFORM_LINUX 1
 #endif
 
 #if defined(_MSC_VER)
