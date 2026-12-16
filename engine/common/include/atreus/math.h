@@ -433,3 +433,16 @@ struct Color
 
 constexpr Color WHITE = {1.0f, 1.0f, 1.0f, 1.0f};
 constexpr Color BLACK = {0.0f, 0.0f, 0.0f, 1.0f};
+
+// Geometry
+
+struct AABB
+{
+  Vec2 min = {0, 0};
+  Vec2 max = {0, 0};
+};
+
+inline bool aabb_intersects(const AABB &a, const AABB &b)
+{
+  return a.min.x < b.max.x && a.max.x > b.min.x && a.min.y < b.max.y && a.max.y > b.min.y;
+}
