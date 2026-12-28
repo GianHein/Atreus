@@ -179,6 +179,11 @@ inline f32 dot(Vec2 a, Vec2 b)
   return a.x * b.x + a.y * b.y;
 }
 
+inline f32 magnitude(Vec2 v)
+{
+  return sqrt(v.x * v.x + v.y * v.y);
+}
+
 inline Vec3 operator+(Vec3 v, f32 s)
 {
   return {v.x + s, v.y + s, v.z + s};
