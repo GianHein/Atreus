@@ -1,3 +1,4 @@
+#include "collisions.h"
 #include "components/ball_controller.h"
 #include "components/paddle_controller.h"
 #include "constants.h"
@@ -21,38 +22,6 @@ namespace
     World            world;
     BreakoutSnapshot snapshot;
   };
-
-  void handle_boundary_collisions(BreakoutState *state)
-  {
-    Transform      *transform  = state->world.ball->get_component<Transform>();
-    BoxCollider    *collider   = state->world.ball->get_component<BoxCollider>();
-    BallController *controller = state->world.ball->get_component<BallController>();
-
-    AABB bounds = collider->get_bounds();
-    AABB world  = AABB(Vec2(0, 0), Vec2(WORLD_WIDTH, WORLD_HEIGHT));
-
-    if (bounds.min.x < world.min.x) // left
-    {
-      transform->position.x += world.min.x - bounds.min.x;
-      controller->bounce(Vec2(1, 0));
-    }
-    else if (bounds.max.x > world.max.x) // right
-    {
-      transform->position.x -= bounds.max.x - world.max.x;
-      controller->bounce(Vec2(-1, 0));
-    }
-
-    if (bounds.min.y < world.min.y) // bottom
-    {
-      controller->stop();
-      transform->position = BALL_START_POSITION;
-    }
-    else if (bounds.max.y > world.max.y) // top
-    {
-      transform->position.y += world.max.y - bounds.max.y;
-      controller->bounce(Vec2(0, -1));
-    }
-  }
 
   void scene_setup(BreakoutState *state)
   {
@@ -156,12 +125,77 @@ namespace
   {
     BreakoutState *state = (BreakoutState *)context->state;
 
-    handle_boundary_collisions(state);
+    ///////////////////////////////////////////////////////////////// Ball/world-boundary collisions
 
-    if (input_key_down(context->input, KeyCode::Escape)) application_request_quit();
+    Transform      *ball_transform  = state->world.ball->get_component<Transform>();
+    BoxCollider    *ball_collider   = state->world.ball->get_component<BoxCollider>();
+    BallController *ball_controller = state->world.ball->get_component<BallController>();
+
+    AABB ball_bounds = ball_collider->get_bounds();
+    AABB world       = AABB(Vec2(0, 0), Vec2(WORLD_WIDTH, WORLD_HEIGHT));
+
+    if (ball_bounds.min.x < world.min.x) // left
+    {
+      ball_transform->position.x += world.min.x - ball_bounds.min.x;
+      ball_controller->bounce(Vec2(1, 0));
+    }
+    else if (ball_bounds.max.x > world.max.x) // right
+    {
+      ball_transform->position.x -= ball_bounds.max.x - world.max.x;
+      ball_controller->bounce(Vec2(-1, 0));
+    }
+
+    if (ball_bounds.min.y < world.min.y) // bottom
+    {
+      ball_controller->stop();
+      ball_transform->position = BALL_START_POSITION;
+    }
+    else if (ball_bounds.max.y > world.max.y) // top
+    {
+      ball_transform->position.y += world.max.y - ball_bounds.max.y;
+      ball_controller->bounce(Vec2(0, -1));
+    }
+
+    ///////////////////////////////////////////////////////////////// Ball/paddle collisions
+
+    BoxCollider *paddle_collider = state->world.paddle->get_component<BoxCollider>();
+
+    AABB      paddle_bounds = paddle_collider->get_bounds();
+    Collision collision     = check_collision(ball_bounds, paddle_bounds);
+
+    if (collision.hit)
+    {
+      ball_transform->position += collision.normal * collision.depth;
+
+      if (collision.normal.y > 0 && ball_controller->velocity.y < 0)
+      {
+        f32 ball_x   = (ball_bounds.min.x + ball_bounds.max.x) * .5f;
+        f32 paddle_x = (paddle_bounds.min.x + paddle_bounds.max.x) * .5f;
+
+        f32 half_width = (paddle_bounds.max.x - paddle_bounds.min.x) * .5f;
+
+        f32 offset = (ball_x - paddle_x) / half_width;
+        ball_controller->bounce_off_paddle(offset);
+      }
+      else
+        ball_controller->bounce(collision.normal);
+    }
+
+    // TODO
+    ///////////////////////////////////////////////////////////////// Ball/brick collisions
+
+    ///////////////////////////////////////////////////////////////// Ball launching and respawn
 
     if (input_key_down(context->input, KeyCode::Space))
-      state->world.ball_controller->launch(Vec2(150, 250));
+      state->world.ball_controller->launch(BALL_LAUNCH_VELOCITY);
+
+    if (input_key_down(context->input, KeyCode::R))
+    {
+      state->world.ball_controller->stop();
+      state->world.ball->get_component<Transform>()->position = BALL_START_POSITION;
+    }
+
+    ///////////////////////////////////////////////////////////////// World update
 
     for (u32 i = 0; i < state->object_count; ++i)
     {
@@ -169,11 +203,7 @@ namespace
       object->update(*context);
     }
 
-    if (input_key_down(context->input, KeyCode::R))
-    {
-      state->world.ball_controller->stop();
-      state->world.ball->get_component<Transform>()->position = BALL_START_POSITION;
-    }
+    if (input_key_down(context->input, KeyCode::Escape)) application_request_quit();
   }
 
   RenderView2D render(ApplicationContext *context)

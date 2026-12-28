@@ -43,6 +43,18 @@ public:
     }
   }
 
+  void bounce_off_paddle(f32 offset)
+  {
+    constexpr f32 max_angle = 60.0f * PI / 180.0f;
+
+    offset = clamp(offset, -1, 1);
+
+    f32 angle = offset * max_angle;
+    f32 speed = magnitude(velocity);
+
+    velocity = Vec2(sin(angle) * speed, cos(angle) * speed);
+  }
+
   Vec2       velocity  = {};
   Transform *transform = nullptr;
 };
