@@ -17,11 +17,12 @@ constexpr Color PADDLE_COLOR  = {1, 1, 1, 1};
 constexpr f32   PADDLE_SPEED  = 750;
 
 // Ball
-constexpr f32   BALL_WIDTH          = 25;
-constexpr f32   BALL_HEIGHT         = 25;
-constexpr Vec2  BALL_SIZE           = {BALL_WIDTH, BALL_HEIGHT};
-constexpr Vec2  BALL_START_POSITION = {WORLD_WIDTH / 2, PADDLE_Y + 100};
-constexpr Color BALL_COLOR          = {1, 0, 0, 1};
+constexpr f32   BALL_WIDTH           = 25;
+constexpr f32   BALL_HEIGHT          = 25;
+constexpr Vec2  BALL_SIZE            = {BALL_WIDTH, BALL_HEIGHT};
+constexpr Vec2  BALL_START_POSITION  = {WORLD_WIDTH / 2, PADDLE_Y + 100};
+constexpr Color BALL_COLOR           = {1, 0, 0, 1};
+constexpr Vec2  BALL_LAUNCH_VELOCITY = Vec2(300, 500);
 
 // Bricks
 constexpr u32 BRICK_COLS   = 8;
